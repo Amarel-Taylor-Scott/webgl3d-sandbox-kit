@@ -16,6 +16,13 @@ from .scaffold import (
     init_workspace,
     validate_workspace,
 )
+from .turntable_export import (
+    build_turntable_preset,
+    export_turntable_preset,
+    list_scene_presets,
+    load_turntable_export_grid,
+    validate_turntable_preset,
+)
 
 
 def _dump_json(payload: object, indent: int) -> None:
@@ -69,6 +76,53 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     sub.add_parser("grid-status", help="Emit active NodeGrid parameters and cell ledger.")
+
+    export_cmd = sub.add_parser(
+        "export-turntable",
+        help="Export procedural turntable camera keyframes, scene preset, and thumbnail spec JSON.",
+    )
+    export_cmd.add_argument("output", type=str, help="Destination JSON file path, or '-' for stdout.")
+    export_cmd.add_argument(
+        "--preset",
+        dest="preset_id",
+        type=str,
+        default=None,
+        choices=list_scene_presets(),
+        help="Scene turntable preset identifier.",
+    )
+    export_cmd.add_argument("--mode", choices=AVAILABLE_MODES, default=None, help="Sandbox mode scene source.")
+    export_cmd.add_argument("--seed", type=int, default=None, help="Deterministic generation seed.")
+    export_cmd.add_argument("--quality-tier", type=str, default=None, help="Quality tier override.")
+    export_cmd.add_argument("--keyframes", dest="keyframe_count", type=int, default=None, help="Number of keyframes.")
+    export_cmd.add_argument("--duration", dest="duration_sec", type=float, default=None, help="Orbit duration in seconds.")
+    export_cmd.add_argument("--turns", dest="orbit_turns", type=float, default=None, help="Orbit revolutions.")
+    export_cmd.add_argument(
+        "--easing",
+        dest="easing_curve",
+        type=str,
+        default=None,
+        choices=list(load_turntable_export_grid().parameters["easing_curve"].bounds.choices),
+        help="Easing curve name.",
+    )
+    export_cmd.add_argument("--start-yaw", dest="start_yaw_deg", type=float, default=None, help="Start yaw in degrees.")
+    export_cmd.add_argument("--start-pitch", dest="start_pitch_deg", type=float, default=None, help="Start pitch in degrees.")
+    export_cmd.add_argument("--end-pitch", dest="end_pitch_deg", type=float, default=None, help="End pitch in degrees.")
+    export_cmd.add_argument("--start-distance", type=float, default=None, help="Start orbit radius in meters.")
+    export_cmd.add_argument("--end-distance", type=float, default=None, help="End orbit radius in meters.")
+    export_cmd.add_argument("--start-fov", dest="start_fov_deg", type=float, default=None, help="Start FOV in degrees.")
+    export_cmd.add_argument("--end-fov", dest="end_fov_deg", type=float, default=None, help="End FOV in degrees.")
+    export_cmd.add_argument("--thumb-width", dest="thumbnail_width_px", type=int, default=None, help="Thumbnail width in px.")
+    export_cmd.add_argument("--thumb-height", dest="thumbnail_height_px", type=int, default=None, help="Thumbnail height in px.")
+    export_cmd.add_argument(
+        "--thumb-format",
+        dest="thumbnail_format",
+        choices=("png", "webp", "jpeg"),
+        default=None,
+        help="Thumbnail image format.",
+    )
+    export_cmd.add_argument("--fps-hint", type=int, default=None, help="Frame rate hint for thumbnail capture index.")
+    export_cmd.add_argument("--open-loop", action="store_true", help="Mark exported orbit as non-looping.")
+    export_cmd.add_argument("--turntable-grid", type=Path, default=None, help="Optional turntable export grid JSON.")
     return parser
 
 
@@ -129,6 +183,48 @@ def main(argv: Sequence[str] | None = None) -> int:
             cmd.extend(["--capture-dir", str(args.capture_dir.resolve())])
         result = subprocess.run(cmd, check=False)
         return 0 if result.returncode == 0 else 1
+
+    if args.command == "export-turntable":
+        closed_loop = False if args.open_loop else None
+        export_kwargs = {
+            "preset_id": args.preset_id,
+            "mode_id": args.mode,
+            "seed": args.seed,
+            "quality_tier": args.quality_tier,
+            "keyframe_count": args.keyframe_count,
+            "duration_sec": args.duration_sec,
+            "orbit_turns": args.orbit_turns,
+            "easing_curve": args.easing_curve,
+            "closed_loop": closed_loop,
+            "start_yaw_deg": args.start_yaw_deg,
+            "start_pitch_deg": args.start_pitch_deg,
+            "end_pitch_deg": args.end_pitch_deg,
+            "start_distance": args.start_distance,
+            "end_distance": args.end_distance,
+            "start_fov_deg": args.start_fov_deg,
+            "end_fov_deg": args.end_fov_deg,
+            "thumbnail_width_px": args.thumbnail_width_px,
+            "thumbnail_height_px": args.thumbnail_height_px,
+            "thumbnail_format": args.thumbnail_format,
+            "fps_hint": args.fps_hint,
+            "spatial_grid_path": args.grid,
+            "export_grid_path": args.turntable_grid,
+        }
+        try:
+            if args.output == "-":
+                payload = build_turntable_preset(**export_kwargs)
+                check = validate_turntable_preset(payload, export_grid_path=args.turntable_grid)
+                if not check["valid"]:
+                    _dump_json({"ok": False, "errors": check["errors"]}, indent=indent)
+                    return 1
+                _dump_json(payload, indent=indent)
+                return 0
+            receipt = export_turntable_preset(Path(args.output), **export_kwargs)
+        except (ValueError, KeyError, FileNotFoundError) as exc:
+            _dump_json({"ok": False, "error": str(exc)}, indent=indent)
+            return 1
+        _dump_json({"ok": True, "receipt": receipt}, indent=indent)
+        return 0
 
     parser.print_help(sys.stderr)
     return 1

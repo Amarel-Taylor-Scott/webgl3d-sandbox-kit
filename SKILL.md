@@ -18,4 +18,5 @@ Scaffold, validate, test, and serve deterministic Three.js `0.187.0` ESM 3D sand
 2. Scaffold a workspace: `PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli init ./sandbox-voxel --mode voxel_volume --seed 42071` (or `isometric_board`, `orbit_inspect`).
 3. Validate conformance contracts: `PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli validate ./sandbox-voxel`.
 4. Serve locally with health and capture disk-guard endpoints: `PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli serve ./sandbox-voxel --port 4173`.
-5. Run deterministic verification tests: `PYTHONPATH=src python3 -m pytest -q` and `npm test` (`node --test tests/test_kernel3d_determinism.mjs`).
+5. Export turntable camera keyframes and scene preset metadata: `PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli export-turntable ./hero_orbit.json --preset studio_hero_orbit --mode orbit_inspect`.
+6. Run deterministic verification tests: `PYTHONPATH=src python3 -m pytest -q` and `npm test` (`node --test tests/test_kernel3d_determinism.mjs`).

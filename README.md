@@ -31,6 +31,14 @@ PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli validate ./sandbox-voxel
 
 # Serve locally with health and capture disk-guard endpoints
 PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli serve ./sandbox-voxel --port 4173
+
+# Export procedural turntable camera keyframes, scene preset, and thumbnail spec JSON
+PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli export-turntable ./hero_orbit.json \
+  --preset studio_hero_orbit \
+  --mode orbit_inspect \
+  --keyframes 24 \
+  --duration 8 \
+  --easing ease_in_out_sine
 ```
 
 After installing with `pip install -e .`, invoke `webgl3d-sandbox-kit` directly.
