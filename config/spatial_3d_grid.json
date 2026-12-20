@@ -1,0 +1,574 @@
+{
+  "schema_id": "universal.spatial_3d_sandbox_grid.v1",
+  "generation": 1,
+  "active_cell_id": "balanced_stage_v1",
+  "ledger_statuses": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "allowed_numeric_identities": [0, 1, -1, 0.0, 1.0],
+  "forbidden_domain_tokens": [
+    "real_estate",
+    "mortgage",
+    "healthcare",
+    "hospital",
+    "fintech",
+    "ecommerce",
+    "hospitality",
+    "parcel",
+    "permit",
+    "logistics",
+    "minecraft",
+    "roblox",
+    "lego",
+    "pokemon",
+    "mario",
+    "zelda",
+    "fortnite"
+  ],
+  "parameters": {
+    "quality_tier": {
+      "type": "choice",
+      "choices": ["low", "balanced", "high"],
+      "active": "balanced",
+      "unit": "tier"
+    },
+    "viewport_width_px": {
+      "type": "integer_range",
+      "low": 320,
+      "active": 1280,
+      "high": 3840,
+      "expand_step": 640,
+      "unit": "px"
+    },
+    "viewport_height_px": {
+      "type": "integer_range",
+      "low": 240,
+      "active": 720,
+      "high": 2160,
+      "expand_step": 360,
+      "unit": "px"
+    },
+    "pixel_ratio_cap": {
+      "type": "float_range",
+      "low": 1.0,
+      "active": 2.0,
+      "high": 3.0,
+      "expand_step": 0.5,
+      "unit": "ratio"
+    },
+    "shadow_map_size": {
+      "type": "choice",
+      "choices": [512, 1024, 2048, 4096],
+      "active": 1024,
+      "unit": "px"
+    },
+    "antialias_enabled": {
+      "type": "boolean",
+      "active": true,
+      "unit": "flag"
+    },
+    "camera_fov_deg": {
+      "type": "float_range",
+      "low": 25.0,
+      "active": 50.0,
+      "high": 95.0,
+      "expand_step": 10.0,
+      "unit": "deg"
+    },
+    "camera_near": {
+      "type": "float_range",
+      "low": 0.05,
+      "active": 0.1,
+      "high": 1.0,
+      "expand_step": 0.05,
+      "unit": "m"
+    },
+    "camera_far": {
+      "type": "float_range",
+      "low": 80.0,
+      "active": 260.0,
+      "high": 1000.0,
+      "expand_step": 120.0,
+      "unit": "m"
+    },
+    "camera_damping": {
+      "type": "float_range",
+      "low": 0.02,
+      "active": 0.14,
+      "high": 0.6,
+      "expand_step": 0.08,
+      "unit": "ratio"
+    },
+    "camera_min_distance": {
+      "type": "float_range",
+      "low": 1.5,
+      "active": 4.0,
+      "high": 12.0,
+      "expand_step": 2.0,
+      "unit": "m"
+    },
+    "camera_max_distance": {
+      "type": "float_range",
+      "low": 10.0,
+      "active": 42.0,
+      "high": 120.0,
+      "expand_step": 20.0,
+      "unit": "m"
+    },
+    "camera_min_pitch_deg": {
+      "type": "float_range",
+      "low": -85.0,
+      "active": -72.0,
+      "high": -10.0,
+      "expand_step": 5.0,
+      "unit": "deg"
+    },
+    "camera_max_pitch_deg": {
+      "type": "float_range",
+      "low": 10.0,
+      "active": 78.0,
+      "high": 88.0,
+      "expand_step": 4.0,
+      "unit": "deg"
+    },
+    "camera_orbit_speed": {
+      "type": "float_range",
+      "low": 0.2,
+      "active": 1.0,
+      "high": 3.0,
+      "expand_step": 0.5,
+      "unit": "rad_per_s"
+    },
+    "ortho_frustum_half_height": {
+      "type": "float_range",
+      "low": 4.0,
+      "active": 11.0,
+      "high": 36.0,
+      "expand_step": 6.0,
+      "unit": "m"
+    },
+    "ortho_min_zoom": {
+      "type": "float_range",
+      "low": 0.25,
+      "active": 0.5,
+      "high": 1.0,
+      "expand_step": 0.15,
+      "unit": "scale"
+    },
+    "ortho_max_zoom": {
+      "type": "float_range",
+      "low": 1.5,
+      "active": 3.0,
+      "high": 6.0,
+      "expand_step": 1.0,
+      "unit": "scale"
+    },
+    "chunk_size_cells": {
+      "type": "integer_range",
+      "low": 8,
+      "active": 16,
+      "high": 32,
+      "expand_step": 8,
+      "unit": "cells"
+    },
+    "chunk_radius": {
+      "type": "integer_range",
+      "low": 1,
+      "active": 1,
+      "high": 4,
+      "expand_step": 1,
+      "unit": "chunks"
+    },
+    "volume_max_height": {
+      "type": "integer_range",
+      "low": 8,
+      "active": 18,
+      "high": 48,
+      "expand_step": 8,
+      "unit": "cells"
+    },
+    "board_span_cells": {
+      "type": "integer_range",
+      "low": 6,
+      "active": 12,
+      "high": 28,
+      "expand_step": 4,
+      "unit": "cells"
+    },
+    "voxel_cell_size": {
+      "type": "float_range",
+      "low": 0.5,
+      "active": 1.0,
+      "high": 2.0,
+      "expand_step": 0.25,
+      "unit": "m"
+    },
+    "default_seed": {
+      "type": "integer_range",
+      "low": 1,
+      "active": 42071,
+      "high": 2147483647,
+      "expand_step": 10000,
+      "unit": "seed"
+    },
+    "actor_height": {
+      "type": "float_range",
+      "low": 1.0,
+      "active": 1.8,
+      "high": 3.2,
+      "expand_step": 0.4,
+      "unit": "m"
+    },
+    "actor_radius": {
+      "type": "float_range",
+      "low": 0.2,
+      "active": 0.36,
+      "high": 0.8,
+      "expand_step": 0.1,
+      "unit": "m"
+    },
+    "actor_move_speed": {
+      "type": "float_range",
+      "low": 1.5,
+      "active": 6.0,
+      "high": 16.0,
+      "expand_step": 2.0,
+      "unit": "m_per_s"
+    },
+    "actor_jump_velocity": {
+      "type": "float_range",
+      "low": 2.5,
+      "active": 7.8,
+      "high": 16.0,
+      "expand_step": 2.0,
+      "unit": "m_per_s"
+    },
+    "actor_ground_accel": {
+      "type": "float_range",
+      "low": 8.0,
+      "active": 28.0,
+      "high": 80.0,
+      "expand_step": 8.0,
+      "unit": "m_per_s2"
+    },
+    "actor_air_accel": {
+      "type": "float_range",
+      "low": 2.0,
+      "active": 10.0,
+      "high": 40.0,
+      "expand_step": 4.0,
+      "unit": "m_per_s2"
+    },
+    "actor_drag": {
+      "type": "float_range",
+      "low": 1.0,
+      "active": 8.5,
+      "high": 24.0,
+      "expand_step": 2.0,
+      "unit": "per_s"
+    },
+    "gravity_mps2": {
+      "type": "float_range",
+      "low": 4.0,
+      "active": 20.0,
+      "high": 40.0,
+      "expand_step": 4.0,
+      "unit": "m_per_s2"
+    },
+    "step_height": {
+      "type": "float_range",
+      "low": 0.1,
+      "active": 0.55,
+      "high": 1.2,
+      "expand_step": 0.15,
+      "unit": "m"
+    },
+    "coyote_time_sec": {
+      "type": "float_range",
+      "low": 0.0,
+      "active": 0.1,
+      "high": 0.3,
+      "expand_step": 0.05,
+      "unit": "s"
+    },
+    "fixed_timestep_hz": {
+      "type": "choice",
+      "choices": [30, 60, 120],
+      "active": 60,
+      "unit": "hz"
+    },
+    "max_substeps_per_tick": {
+      "type": "integer_range",
+      "low": 1,
+      "active": 4,
+      "high": 12,
+      "expand_step": 2,
+      "unit": "steps"
+    },
+    "collision_epsilon": {
+      "type": "float_range",
+      "low": 0.0001,
+      "active": 0.001,
+      "high": 0.01,
+      "expand_step": 0.001,
+      "unit": "m"
+    },
+    "ray_max_distance": {
+      "type": "float_range",
+      "low": 4.0,
+      "active": 24.0,
+      "high": 100.0,
+      "expand_step": 12.0,
+      "unit": "m"
+    },
+    "physics_backend": {
+      "type": "choice",
+      "choices": ["builtin_deterministic", "rapier_optional"],
+      "active": "builtin_deterministic",
+      "unit": "engine"
+    },
+    "material_texture_size": {
+      "type": "choice",
+      "choices": [128, 256, 512, 1024],
+      "active": 256,
+      "unit": "px"
+    },
+    "fog_density": {
+      "type": "float_range",
+      "low": 0.0,
+      "active": 0.014,
+      "high": 0.08,
+      "expand_step": 0.01,
+      "unit": "density"
+    },
+    "exposure": {
+      "type": "float_range",
+      "low": 0.5,
+      "active": 1.05,
+      "high": 2.0,
+      "expand_step": 0.25,
+      "unit": "ev"
+    },
+    "audio_master_gain": {
+      "type": "float_range",
+      "low": 0.0,
+      "active": 0.22,
+      "high": 0.8,
+      "expand_step": 0.1,
+      "unit": "gain"
+    },
+    "serve_port": {
+      "type": "integer_range",
+      "low": 1024,
+      "active": 4173,
+      "high": 65535,
+      "expand_step": 100,
+      "unit": "port"
+    },
+    "serve_timeout_seconds": {
+      "type": "integer_range",
+      "low": 2,
+      "active": 10,
+      "high": 60,
+      "expand_step": 5,
+      "unit": "s"
+    },
+    "capture_frame_rate": {
+      "type": "choice",
+      "choices": [24, 30, 60],
+      "active": 30,
+      "unit": "fps"
+    },
+    "capture_max_frames": {
+      "type": "integer_range",
+      "low": 1,
+      "active": 600,
+      "high": 18000,
+      "expand_step": 600,
+      "unit": "frames"
+    },
+    "disk_guard_min_free_bytes": {
+      "type": "integer_range",
+      "low": 536870912,
+      "active": 12884901888,
+      "high": 107374182400,
+      "expand_step": 4294967296,
+      "unit": "bytes"
+    },
+    "disk_guard_root_min_free_bytes": {
+      "type": "integer_range",
+      "low": 1073741824,
+      "active": 21474836480,
+      "high": 107374182400,
+      "expand_step": 4294967296,
+      "unit": "bytes"
+    },
+    "capture_max_payload_bytes": {
+      "type": "integer_range",
+      "low": 65536,
+      "active": 16777216,
+      "high": 67108864,
+      "expand_step": 8388608,
+      "unit": "bytes"
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "active": 2,
+      "high": 8,
+      "expand_step": 2,
+      "unit": "spaces"
+    },
+    "hash_prefix_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "active": 12,
+      "high": 32,
+      "expand_step": 4,
+      "unit": "chars"
+    },
+    "expected_mode_count": {
+      "type": "integer_range",
+      "low": 3,
+      "active": 3,
+      "high": 12,
+      "expand_step": 1,
+      "unit": "modes"
+    },
+    "min_readme_chars": {
+      "type": "integer_range",
+      "low": 40,
+      "active": 120,
+      "high": 1000,
+      "expand_step": 60,
+      "unit": "chars"
+    },
+    "boundary_expansion_factor": {
+      "type": "float_range",
+      "low": 1.1,
+      "active": 1.5,
+      "high": 3.0,
+      "expand_step": 0.25,
+      "unit": "ratio"
+    }
+  },
+  "constraints": [
+    {
+      "id": "camera_distance_order",
+      "left": "camera_max_distance",
+      "op": "gt",
+      "right": "camera_min_distance"
+    },
+    {
+      "id": "camera_pitch_order",
+      "left": "camera_max_pitch_deg",
+      "op": "gt",
+      "right": "camera_min_pitch_deg"
+    },
+    {
+      "id": "camera_clip_order",
+      "left": "camera_far",
+      "op": "gt",
+      "right": "camera_near"
+    },
+    {
+      "id": "ortho_zoom_order",
+      "left": "ortho_max_zoom",
+      "op": "gt",
+      "right": "ortho_min_zoom"
+    },
+    {
+      "id": "actor_accel_order",
+      "left": "actor_ground_accel",
+      "op": "gte",
+      "right": "actor_air_accel"
+    },
+    {
+      "id": "disk_guard_root_stricter",
+      "left": "disk_guard_root_min_free_bytes",
+      "op": "gte",
+      "right": "disk_guard_min_free_bytes"
+    }
+  ],
+  "quality_tiers": {
+    "low": {
+      "pixel_ratio_cap": 1.0,
+      "shadow_map_size": 512,
+      "material_texture_size": 128,
+      "antialias_enabled": false,
+      "chunk_radius": 1
+    },
+    "balanced": {
+      "pixel_ratio_cap": 2.0,
+      "shadow_map_size": 1024,
+      "material_texture_size": 256,
+      "antialias_enabled": true,
+      "chunk_radius": 1
+    },
+    "high": {
+      "pixel_ratio_cap": 2.0,
+      "shadow_map_size": 2048,
+      "material_texture_size": 512,
+      "antialias_enabled": true,
+      "chunk_radius": 2
+    }
+  },
+  "pinned_dependencies": {
+    "three": {
+      "version": "0.187.0",
+      "entry_url": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "addons_prefix": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    },
+    "rapier3d_compat": {
+      "version": "0.21.0",
+      "entry_url": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier.es.js",
+      "enabled_by_default": false
+    }
+  },
+  "cells": {
+    "preview_low_v1": {
+      "status": "evaluated",
+      "regime": "low_power_viewport",
+      "overrides": {
+        "quality_tier": "low",
+        "viewport_width_px": 960,
+        "viewport_height_px": 540,
+        "pixel_ratio_cap": 1.0,
+        "shadow_map_size": 512,
+        "material_texture_size": 128,
+        "antialias_enabled": false
+      }
+    },
+    "balanced_stage_v1": {
+      "status": "promoted",
+      "regime": "default_interactive",
+      "overrides": {}
+    },
+    "high_detail_v1": {
+      "status": "verified",
+      "regime": "desktop_inspection",
+      "overrides": {
+        "quality_tier": "high",
+        "viewport_width_px": 1920,
+        "viewport_height_px": 1080,
+        "shadow_map_size": 2048,
+        "material_texture_size": 512,
+        "chunk_radius": 2
+      }
+    },
+    "proposed_wide_chunk_v1": {
+      "status": "proposed",
+      "regime": "experimental_volume",
+      "overrides": {
+        "chunk_size_cells": 32,
+        "chunk_radius": 2
+      }
+    }
+  }
+}

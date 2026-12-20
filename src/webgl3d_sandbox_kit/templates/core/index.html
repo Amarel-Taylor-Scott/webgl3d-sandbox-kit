@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__MODE_TITLE__ | webgl3d-sandbox-kit</title>
+  <!-- Optional Rapier physics adapter slot: @dimforge/rapier3d-compat@__RAPIER_VERSION__ -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "__THREE_ENTRY_URL__",
+        "three/addons/": "__THREE_ADDONS_PREFIX__"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #app { width: 100%; height: 100%; overflow: hidden; background: #101620; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color: #e2e8f0; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .sandbox-hud { position: fixed; inset: 0; pointer-events: none; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .hud-panel { pointer-events: auto; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px; backdrop-filter: blur(8px); padding: 10px 12px; }
+    .hud-top-left { position: fixed; top: 14px; left: 14px; min-width: 220px; }
+    .hud-top-right { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    .hud-bottom { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #cbd5e1; white-space: nowrap; }
+    .hud-title { font-size: 13px; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 6px; color: #f8fafc; }
+    .hud-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 11px; color: #94a3b8; }
+    .hud-grid strong { font-family: ui-monospace, SFMono-Regular, monospace; color: #e2e8f0; font-weight: 600; text-align: right; }
+    .hud-btn-row { display: flex; gap: 6px; align-items: center; }
+    button { background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+    button:hover { border-color: #38bdf8; }
+    button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .hud-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

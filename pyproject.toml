@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webgl3d-sandbox-kit"
+version = "0.1.0"
+description = "Domain-agnostic, grid-governed WebGL 3D sandbox scaffold with a pure headless deterministic simulation kernel, procedural PBR materials, and virtual-clock capture guard."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Taylor Amarel" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+
+[project.scripts]
+webgl3d-sandbox-kit = "webgl3d_sandbox_kit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+webgl3d_sandbox_kit = [
+    "templates/*.mjs",
+    "templates/core/*",
+    "templates/modes/*.json",
+]

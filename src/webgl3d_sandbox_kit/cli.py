@@ -1,0 +1,138 @@
+"""CLI entry point for webgl3d-sandbox-kit (init, validate, serve, grid-status)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from .grid_runtime import load_grid, summarize_grid_status
+from .scaffold import (
+    AVAILABLE_MODES,
+    SERVE_SCRIPT,
+    init_workspace,
+    validate_workspace,
+)
+
+
+def _dump_json(payload: object, indent: int) -> None:
+    print(json.dumps(payload, indent=indent, sort_keys=True))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Create the CLI argument parser."""
+    parser = argparse.ArgumentParser(
+        prog="webgl3d-sandbox-kit",
+        description="Scaffold, validate, inspect, and serve grid-governed WebGL 3D sandboxes.",
+    )
+    parser.add_argument(
+        "--grid",
+        type=Path,
+        default=None,
+        help="Optional override path to spatial_3d_grid.json",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    init_cmd = sub.add_parser("init", help="Scaffold a runnable 3D sandbox workspace.")
+    init_cmd.add_argument("destination", type=Path, help="Target workspace directory.")
+    init_cmd.add_argument(
+        "--mode",
+        choices=AVAILABLE_MODES,
+        default="voxel_volume",
+        help="Initial playable sandbox mode.",
+    )
+    init_cmd.add_argument("--seed", type=int, default=None, help="Deterministic generation seed.")
+    init_cmd.add_argument("--quality-tier", type=str, default=None, help="Quality tier override.")
+    init_cmd.add_argument(
+        "--physics-backend",
+        choices=("builtin_deterministic", "rapier_optional"),
+        default=None,
+        help="Physics engine slot selection.",
+    )
+    init_cmd.add_argument("--force", action="store_true", help="Allow overwriting non-empty dir.")
+
+    val_cmd = sub.add_parser("validate", help="Validate a scaffolded workspace directory.")
+    val_cmd.add_argument("workspace", type=Path, help="Workspace directory to validate.")
+
+    srv_cmd = sub.add_parser("serve", help="Serve a scaffolded workspace via Node serve.mjs.")
+    srv_cmd.add_argument("workspace", type=Path, help="Workspace directory to serve.")
+    srv_cmd.add_argument("--port", type=int, default=None, help="TCP port override.")
+    srv_cmd.add_argument("--host", type=str, default="127.0.0.1", help="Bind address.")
+    srv_cmd.add_argument(
+        "--capture-dir",
+        type=Path,
+        default=None,
+        help="Optional capture output directory protected by the disk-space guard.",
+    )
+
+    sub.add_parser("grid-status", help="Emit active NodeGrid parameters and cell ledger.")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Execute CLI subcommand and return process exit code."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    grid = load_grid(args.grid)
+    indent = int(grid.parameters["json_indent_spaces"].active)
+
+    if args.command == "grid-status":
+        _dump_json(summarize_grid_status(grid), indent=indent)
+        return 0
+
+    if args.command == "init":
+        try:
+            receipt = init_workspace(
+                destination=args.destination,
+                mode_id=args.mode,
+                seed=args.seed,
+                quality_tier=args.quality_tier,
+                physics_backend=args.physics_backend,
+                grid_path=args.grid,
+                force=bool(args.force),
+            )
+        except (ValueError, FileExistsError, KeyError) as exc:
+            _dump_json({"ok": False, "error": str(exc)}, indent=indent)
+            return 1
+        _dump_json({"ok": True, "receipt": receipt}, indent=indent)
+        return 0
+
+    if args.command == "validate":
+        report = validate_workspace(args.workspace, grid_path=args.grid)
+        _dump_json(report, indent=indent)
+        return 0 if report["valid"] else 1
+
+    if args.command == "serve":
+        workspace = args.workspace.resolve()
+        serve_script = workspace / SERVE_SCRIPT
+        if not serve_script.is_file():
+            _dump_json(
+                {"ok": False, "error": f"Missing {SERVE_SCRIPT} in {workspace}"},
+                indent=indent,
+            )
+            return 1
+        port = args.port if args.port is not None else int(grid.parameters["serve_port"].active)
+        cmd = [
+            "node",
+            str(serve_script),
+            "--root",
+            str(workspace),
+            "--host",
+            str(args.host),
+            "--port",
+            str(port),
+        ]
+        if args.capture_dir is not None:
+            cmd.extend(["--capture-dir", str(args.capture_dir.resolve())])
+        result = subprocess.run(cmd, check=False)
+        return 0 if result.returncode == 0 else 1
+
+    parser.print_help(sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

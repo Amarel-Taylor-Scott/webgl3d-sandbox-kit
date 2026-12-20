@@ -1,0 +1,45 @@
+{
+  "schema_id": "universal.sandbox_3d_mode.v1",
+  "mode_id": "isometric_board",
+  "title": "Isometric Terrace Board",
+  "camera_mode": "orthographic_iso",
+  "default_camera": {
+    "yaw_deg": 45.0,
+    "pitch_deg": 35.264,
+    "distance": 24.0,
+    "zoom": 1.0,
+    "target": [0.0, 1.0, 0.0]
+  },
+  "palette": {
+    "sky_top": "#1c2838",
+    "sky_horizon": "#3d556e",
+    "fog": "#2e4156",
+    "ground_a": "#8b98a6",
+    "ground_b": "#73808e",
+    "accent_primary": "#38bdf8",
+    "accent_secondary": "#f59e0b",
+    "actor": "#f8fafc",
+    "actor_trim": "#0ea5e9"
+  },
+  "generation": {
+    "board_span_cells": 12,
+    "cell_size": 1.0,
+    "terrace_levels": 4,
+    "plinth_count": 5,
+    "beacon_count": 4,
+    "ramp_step_height": 0.45,
+    "noise_scale": 0.24
+  },
+  "lighting": {
+    "hemi_sky": "#d9ecff",
+    "hemi_ground": "#46515c",
+    "hemi_intensity": 0.85,
+    "key_color": "#fff4e0",
+    "key_intensity": 2.1,
+    "key_position": [16.0, 26.0, 12.0],
+    "rim_color": "#7dd3fc",
+    "rim_intensity": 0.65,
+    "rim_position": [-14.0, 10.0, -16.0]
+  },
+  "controls_hint": "WASD/Arrows move actor | Space jump | Q/E rotate camera | Wheel zoom | R reset"
+}

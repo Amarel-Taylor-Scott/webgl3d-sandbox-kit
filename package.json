@@ -1,0 +1,17 @@
+{
+  "name": "@teleion/webgl3d-sandbox-kit",
+  "version": "0.1.0",
+  "description": "Domain-agnostic headless 3D deterministic simulation kernel and Three.js ESM sandbox kit.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/test_kernel3d_determinism.mjs",
+    "serve": "node src/webgl3d_sandbox_kit/templates/serve.mjs"
+  },
+  "files": [
+    "config",
+    "src/webgl3d_sandbox_kit/templates",
+    "LICENSE",
+    "README.md"
+  ]
+}

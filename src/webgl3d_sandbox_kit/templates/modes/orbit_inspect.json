@@ -1,0 +1,46 @@
+{
+  "schema_id": "universal.sandbox_3d_mode.v1",
+  "mode_id": "orbit_inspect",
+  "title": "Turntable Orbit Inspector",
+  "camera_mode": "turntable_orbit",
+  "default_camera": {
+    "yaw_deg": 32.0,
+    "pitch_deg": 20.0,
+    "distance": 9.5,
+    "zoom": 1.0,
+    "target": [0.0, 2.0, 0.0]
+  },
+  "palette": {
+    "sky_top": "#0f131a",
+    "sky_horizon": "#1f2733",
+    "fog": "#181f29",
+    "stage_floor": "#252c36",
+    "ring_major": "#4b5563",
+    "alloy": "#cbd5e1",
+    "ceramic": "#e2e8f0",
+    "accent_primary": "#38bdf8",
+    "accent_secondary": "#e07a5f",
+    "actor": "#f8fafc",
+    "actor_trim": "#38bdf8"
+  },
+  "generation": {
+    "stage_radius": 6.5,
+    "ring_count": 3,
+    "pedestal_height": 0.65,
+    "specimen_rings": 2,
+    "node_count": 8,
+    "auto_rotate_speed": 0.25
+  },
+  "lighting": {
+    "hemi_sky": "#d7e3f4",
+    "hemi_ground": "#22262e",
+    "hemi_intensity": 0.75,
+    "key_color": "#ffffff",
+    "key_intensity": 2.4,
+    "key_position": [9.0, 12.0, 8.0],
+    "rim_color": "#38bdf8",
+    "rim_intensity": 1.15,
+    "rim_position": [-9.0, 6.0, -9.0]
+  },
+  "controls_hint": "Drag orbit | Wheel zoom | Q/E spin turntable | Space toggle auto-rotate | R reset"
+}

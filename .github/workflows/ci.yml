@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test dependency
+        run: python3 -m pip install --upgrade pip pytest
+      - name: Run Python conformance and CLI tests
+        run: PYTHONPATH=src python3 -m pytest -q
+      - name: Run headless 3D kernel determinism tests
+        run: node --test tests/test_kernel3d_determinism.mjs

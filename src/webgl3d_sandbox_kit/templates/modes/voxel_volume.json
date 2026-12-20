@@ -1,0 +1,46 @@
+{
+  "schema_id": "universal.sandbox_3d_mode.v1",
+  "mode_id": "voxel_volume",
+  "title": "Chunked Voxel Volume",
+  "camera_mode": "orbit_follow",
+  "default_camera": {
+    "yaw_deg": 38.0,
+    "pitch_deg": 24.0,
+    "distance": 16.0,
+    "zoom": 1.0,
+    "target": [0.0, 4.0, 0.0]
+  },
+  "palette": {
+    "sky_top": "#16304d",
+    "sky_horizon": "#6ba2c9",
+    "fog": "#5d8db0",
+    "bed": "#3f4652",
+    "slate": "#646e7d",
+    "loam": "#7e654e",
+    "cap": "#5a8f69",
+    "mineral": "#d9a441",
+    "actor": "#f1f5f9",
+    "actor_trim": "#f97316"
+  },
+  "generation": {
+    "chunk_size_cells": 16,
+    "volume_half_extent": 10,
+    "base_height": 3,
+    "height_amplitude": 6,
+    "noise_scale": 0.12,
+    "arch_enabled": true,
+    "mineral_threshold": 0.78
+  },
+  "lighting": {
+    "hemi_sky": "#cce6ff",
+    "hemi_ground": "#4d4b44",
+    "hemi_intensity": 0.9,
+    "key_color": "#fff5e4",
+    "key_intensity": 2.25,
+    "key_position": [18.0, 28.0, 14.0],
+    "rim_color": "#93c5fd",
+    "rim_intensity": 0.55,
+    "rim_position": [-16.0, 12.0, -18.0]
+  },
+  "controls_hint": "WASD/Arrows move | Space jump | Drag orbit | F break / G place cell | Wheel zoom | R reset"
+}
