@@ -16,6 +16,7 @@ import {
 } from "./kernel3d.js";
 import { collectExposedFaces } from "./volume_gen.js";
 import { createProceduralMaterialBank } from "./materials_proc.js";
+import { finishes } from "./kiln.js";
 import { setupEnvironmentAndLighting } from "./env_lighting.js";
 import { createHud3D } from "./hud3d.js";
 import { createAudioFoley3D } from "./audio_foley3d.js";
@@ -101,6 +102,9 @@ function clearGroup(group) {
   }
 }
 
+const requestedFinish = new URLSearchParams(location.search).get("finish");
+const coreFinish = finishes.find(item => item.id === requestedFinish);
+
 function rebuildWorldGeometry(state, worldGroup, specimenGroup, markerMeshes, matBank) {
   clearGroup(worldGroup);
   clearGroup(specimenGroup);
@@ -178,7 +182,8 @@ function rebuildWorldGeometry(state, worldGroup, specimenGroup, markerMeshes, ma
         geo = new THREE.OctahedronGeometry(1.0, 0);
       }
       const hex = palette[part.colorKey] || "#cbd5e1";
-      const mat = matBank.getMaterial(part.colorKey, hex, {
+      const useFinish = coreFinish && part.id === "core_octahedron";
+      const mat = useFinish ? matBank.getFinish(coreFinish.id) : matBank.getMaterial(part.colorKey, hex, {
         pattern: part.colorKey === "alloy" ? "alloy" : "ceramic",
         roughness: part.colorKey === "accent_primary" ? 0.25 : 0.35,
         metalness: part.colorKey === "alloy" ? 0.8 : 0.3,

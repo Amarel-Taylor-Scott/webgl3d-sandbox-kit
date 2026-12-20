@@ -1,0 +1,3 @@
+interface:
+  display_name: "Audit Tile Seams"
+  short_description: "Measure texture wrap edges against interior changes"

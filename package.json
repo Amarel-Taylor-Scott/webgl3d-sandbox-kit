@@ -5,12 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/test_kernel3d_determinism.mjs",
+    "test": "node --test tests/test_kernel3d_determinism.mjs tests/test_kiln.mjs",
     "serve": "node src/webgl3d_sandbox_kit/templates/serve.mjs"
   },
   "files": [
     "config",
     "src/webgl3d_sandbox_kit/templates",
+    "examples/kiln",
+    "skills",
     "LICENSE",
     "README.md"
   ]

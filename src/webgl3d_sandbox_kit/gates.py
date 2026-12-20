@@ -148,11 +148,13 @@ class TemplateContractGate:
         "collision3d.js",
         "volume_gen.js",
         "materials_proc.js",
+        "kiln.js",
         "env_lighting.js",
         "hud3d.js",
         "audio_foley3d.js",
     )
     HEADLESS_MODULES = (
+        "kiln.js",
         "kernel3d.js",
         "collision3d.js",
         "volume_gen.js",
