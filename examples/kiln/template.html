@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln · Surface studies</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252920;--paper:#faf9f5;--rule:#deddd6;--clay:#a54022;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif}
+button,select,input{font:inherit;color:inherit;accent-color:var(--clay)}
+button,select{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #a94323;outline-offset:4px}
+header,.row,.bar,.brand,.forms,.actions{display:flex;align-items:center}
+header,.row,.bar{justify-content:space-between}
+header{height:76px;padding:0 3.2vw;border-bottom:1px solid var(--rule)}
+.brand{gap:12px;font:600 33px Georgia,serif;letter-spacing:-1.6px}
+.mark{border-radius:50%;width:33px;height:33px;background:repeating-radial-gradient(ellipse at 50% 108%,transparent 0 2px,var(--clay) 3px 5px);background-size:100% 100%}
+.brand small{border-left:1px solid #c4c2ba;margin-left:9px;padding-left:22px;font:14px "Segoe UI",sans-serif;letter-spacing:0}
+.actions{gap:24px}
+button,select{font-size:14px;font-weight:550}
+button:hover{color:var(--clay)}
+.primary{padding:12px 21px;border-radius:5px;background:var(--ink);color:white}
+.primary:hover{background:var(--clay);color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(354px,29vw);min-height:calc(100svh - 76px)}
+.stage{position:relative;min-height:615px;background:radial-gradient(ellipse at 35% 30%,#f9f6ed,#e4ded2 68%,#c6bfb1);isolation:isolate}
+#view{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.bar{position:absolute;left:4%;right:4%;gap:14px;z-index:1}
+.top{top:28px}
+.bottom{bottom:27px}
+.forms{background:#ffffffa6;border:1px solid #f8f6ef;padding:4px;border-radius:7px}
+.forms button{padding:7px 17px;border-radius:4px;font-weight:500}
+.forms [aria-pressed=true]{background:#fff;color:#262921;box-shadow:0 1px 4px #34291523}
+.bar select{background:var(--paper);border-radius:5px;padding:10px 13px}
+.bottom button{display:flex;align-items:center;gap:9px}
+.bottom small{font-size:13px;color:#524d44}
+#play span{font-size:11px;background:var(--paper);display:grid;place-items:center;border-radius:50%;width:35px;height:35px}
+aside{padding:clamp(23px,3vw,52px) clamp(24px,2.7vw,52px);align-self:center}
+h1{font:normal clamp(32px,3.1vw,54px)/1.1 Georgia,serif;letter-spacing:-1.7px;margin:10px 0 26px}
+#kind,.label{font:12px var(--mono);text-transform:uppercase;letter-spacing:1.7px;color:#716855}
+#kind{color:var(--clay)}
+#swatches{display:grid;gap:18px 14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:27px}
+#swatches button{text-align:left;font-size:13px;display:grid;gap:7px}
+#swatches canvas{width:100%;height:clamp(60px,8.8vh,104px);border-radius:5px;object-fit:cover}
+#swatches [aria-pressed=true] canvas{outline:2px solid var(--clay);outline-offset:3px}
+#swatches [aria-pressed=true]{color:var(--clay)}
+.controls{border-top:1px solid var(--rule);padding-top:19px;display:grid;gap:16px}
+.controls .row{gap:12px;font-size:14px}
+.controls label{min-width:62px}
+.controls input[type=range]{width:100%;flex:1;min-width:35px}
+output,input[type=number],.controls select{font:14px var(--mono)}
+output{min-width:48px;text-align:right}
+input[type=number],.controls select{background:white;border:1px solid var(--rule);padding:7px 9px;border-radius:4px;width:118px}
+#next{font-size:19px;line-height:1}
+#notice{position:absolute;left:5%;right:5%;top:44%;text-align:center;pointer-events:none}
+#strip{position:absolute;inset:15% 5%;width:90%;height:70%;object-fit:contain}
+[hidden]{display:none!important}
+@media(max-width:800px){
+ header{height:64px;padding:0 18px}
+ .brand{font-size:28px;gap:7px}.brand small{display:none}.mark{width:26px;height:26px}
+ .actions{gap:15px}.actions button{font-size:13px}.primary{padding:10px 12px}
+ main{display:block}.stage{height:55svh;min-height:390px}.bar{left:14px;right:14px}.top{top:14px}.bottom{bottom:14px}
+ .bar button,.bar select{font-size:12px}.forms button{padding:6px 10px}.bar select{padding:9px 7px}
+ aside{padding:24px 21px}h1{margin:7px 0 18px;font-size:36px}
+ #swatches{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
+ #swatches canvas{height:62px}#swatches button{font-size:12px}
+}
+</style>
+<script type="importmap">/* IMPORT_MAP */</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"></span>Kiln<small>Surface studies</small></div>
+  <div class="actions"><button id="still">Save still</button><button id="export" class="primary">Export maps ↓</button></div>
+</header>
+<main>
+<section class="stage" aria-label="Material preview">
+  <canvas id="view" tabindex="0" aria-label="3D turntable. Drag horizontally or use left and right arrows to rotate."></canvas>
+  <canvas id="strip" hidden aria-label="Texture repeated twice on both axes"></canvas>
+  <div class="bar top">
+    <div class="forms" aria-label="Form">
+      <button data-form="vessel">Vessel</button><button data-form="bowl">Bowl</button><button data-form="tile">Tile</button>
+    </div>
+    <select id="channel" aria-label="Preview channel"><option value="lit">Studio light</option><option value="albedo">Color</option><option value="normal">Normal</option><option value="height">Height</option><option value="roughness">Roughness</option></select>
+  </div>
+  <div class="bar bottom">
+    <button id="play"><span>▶</span> Turntable</button>
+    <small id="gesture">Drag to rotate</small>
+  </div>
+  <p role="status" id="notice">Preparing the studio…</p>
+</section>
+<aside>
+  <div class="row"><span id="kind"></span><button id="reset">Reset</button></div>
+  <h1 aria-live="polite" id="name"></h1>
+  <div id="swatches" aria-label="Finishes"></div>
+  <div class="controls">
+    <div class="row"><label for="light">Light</label><input id="light" type="range" min="-140" max="140" value="-42"><output id="angle" for="light"></output></div>
+    <div class="row"><label for="strength">Relief</label><input id="strength" type="range" min="0" max="2" step="0.05" value="1"><output id="factor" for="strength"></output></div>
+    <div class="row"><label for="seed">Seed</label><button id="next" title="Next seed" aria-label="Next seed">↻</button><input id="seed" type="number" min="0" max="4294967295" step="1" value="42" required></div>
+    <div class="row"><label for="size">Map size</label><select id="size"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></div>
+  </div>
+</aside>
+</main>
+<script type="module">
+/* VIEWER */
+</script>
+<script>
+window.addEventListener("error", () => {
+  document.getElementById("notice").textContent = "Check WebGL2 and the Three.js module, then reload.";
+}, true);
+</script>
+<!-- LICENSES -->
+</body>
+</html>

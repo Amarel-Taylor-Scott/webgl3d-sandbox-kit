@@ -227,6 +227,12 @@ def validate_workspace(workspace_dir: Path, grid_path: Path | None = None) -> di
         if not (root / rel).is_file():
             errors.append(f"Missing required workspace file: {rel}")
 
+    # A workspace generated before the optional finishes existed is still valid.
+    material_path = root / "materials_proc.js"
+    if material_path.is_file() and "./kiln.js" in material_path.read_text(encoding="utf-8"):
+        if not (root / "kiln.js").is_file():
+            errors.append("Missing required workspace file: kiln.js")
+
     runtime_path = root / RUNTIME_CONFIG_NAME
     if runtime_path.is_file():
         try:

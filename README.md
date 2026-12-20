@@ -2,6 +2,12 @@
 
 Domain-agnostic, grid-governed WebGL 3D sandbox scaffold with a pure headless deterministic simulation kernel, three playable modes, procedural PBR materials, pinned Three.js ESM import maps, an optional Rapier physics adapter slot, a virtual-clock `__setFrame` capture hook, and a disk-space guard.
 
+## Kiln material studio
+
+[![Cobalt fans and five more procedural finishes in the Kiln viewer](examples/kiln/studio.jpg)](examples/kiln/README.md)
+
+Run `node examples/kiln/build.mjs` with Node 22+ and open **dist/kiln.html** in a WebGL2 browser. Try a glaze on three forms, rotate the light and export four tileable maps. The default viewer loads pinned Three.js from jsDelivr. The [Kiln guide](examples/kiln/README.md) covers offline builds, the sandbox integration, headless export and two agent skills for surface and motion checks.
+
 ## Architecture
 
 - **Pure headless 3D simulation (`kernel3d.js`, `collision3d.js`, `volume_gen.js`, `camera_rig.js`)**: Zero Three.js or DOM imports. All seeded generation, chunk/voxel face culling, AABB and voxel collision resolution, step-height climbing, ray-voxel DDA picking, camera clamps, and state hashing run directly under `node --test`.

@@ -4,6 +4,7 @@
  */
 
 import { createSeededRng } from "./volume_gen.js";
+import { bakeFinish, finishMaterial } from "./kiln.js";
 
 function hexToRgb(hex) {
   const clean = String(hex || "#808080").replace("#", "");
@@ -127,6 +128,14 @@ export function createProceduralMaterialBank(THREE, palette, params, seed) {
 
   return {
     getMaterial,
+    getFinish(id) {
+      const key = "kiln:" + id;
+      if (!cache.has(key)) {
+        const maps = bakeFinish(id, { seed, size });
+        cache.set(key, finishMaterial(THREE, maps));
+      }
+      return cache.get(key);
+    },
     cellMaterial(kind) {
       if (kind === 1) return getMaterial("bed", palette.bed || "#3f4652", { pattern: "strata", roughness: 0.94 });
       if (kind === 2) return getMaterial("slate", palette.slate || "#646e7d", { pattern: "strata", roughness: 0.86 });
@@ -147,6 +156,7 @@ export function createProceduralMaterialBank(THREE, palette, params, seed) {
         if (mat.map) mat.map.dispose();
         if (mat.roughnessMap) mat.roughnessMap.dispose();
         if (mat.bumpMap) mat.bumpMap.dispose();
+        if (mat.normalMap) mat.normalMap.dispose();
         mat.dispose();
       }
       cache.clear();

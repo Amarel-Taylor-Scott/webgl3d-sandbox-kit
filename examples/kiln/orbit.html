@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln | Orbit study</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252d34;--blue:#163e85;--rust:#9f401d;--line:#d6d1c9;--paper:#fcfaf5}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+main{width:min(798px,93%);margin:auto;padding-bottom:36px}
+header,section,.row,figure>div,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:15px 0;border-bottom:1px solid var(--line)}
+.brand{font:600 28px Georgia,serif;letter-spacing:-1px}
+small,output,.tag{font:12px/1.4 Consolas,monospace;letter-spacing:1px;color:var(--rust);text-transform:uppercase}
+section{gap:22px;margin:24px 0}
+h1,h2{font:400 46px/1.06 Georgia,serif;color:var(--ink);letter-spacing:-1.6px;margin:0}
+h2{font-size:27px;letter-spacing:-.5px;margin:17px 0 9px}
+p{margin:0;color:#4f5860}section p{max-width:420px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--blue)}
+button,select{padding:8px 14px;border:1px solid #b9b9b0;border-radius:6px;background:transparent;font-size:14px}
+button:hover,select:hover{background:#efece6}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d66d35;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.blue{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}.blue:hover{background:#132d63}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0;background:#f4f0e6;border:1px solid #e5dfd5;border-radius:8px;overflow:hidden;position:relative}
+figure>div{position:absolute;top:12px;left:12px;right:12px}
+figure select{background:var(--paper);padding:7px 10px}
+figure canvas{display:block;width:min(100%,390px);height:auto;margin:auto}
+nav{margin:14px 0 24px}#frame{flex:1;min-width:40px}#play{width:75px}
+.row{border-top:1px solid var(--line);padding-top:16px;flex-wrap:wrap}
+#notice{flex:1;min-width:180px;font-size:14px}
+details{border-bottom:1px solid var(--line);padding:19px 0}summary{cursor:pointer;font-weight:600}
+details p{margin:12px 0 0;max-width:810px}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:14px 0}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+@media(max-width:760px){h1{font-size:35px}section{display:block;margin:18px 0}section p{margin-top:8px}
+#pair{gap:6px}figure>div{position:static;padding:6px;gap:3px}figure select{width:100%}header{flex-wrap:wrap}nav{gap:8px}
+.tag{font-size:11px}.row{gap:8px}small{font-size:10px}figure output{font-size:10px;white-space:nowrap}}
+</style>
+<script type="importmap">/* IMPORT_MAP */</script>
+</head>
+<body>
+<main>
+<header><div class="brand">Kiln</div><small>Study 01 / Cobalt fans</small><button id="reveal">Reveal sizes</button></header>
+<section><h1>Glaze in motion</h1><p>Compare two hidden map sizes under the same light. Watch the ochre dots and the thin white arcs near the rim as the camera moves.</p></section>
+<canvas hidden id="view"></canvas>
+<div id="pair">
+<figure><div><select id="left" aria-label="Left sample"></select><output id="ls"></output></div><canvas width="390" height="464" id="a" aria-label="Left vase"></canvas></figure>
+<figure><div><select id="right" aria-label="Right sample"></select><output id="rs"></output></div><canvas width="390" height="464" id="b" aria-label="Right vase"></canvas></figure>
+</div>
+<nav aria-label="Camera"><button id="play">Play</button><input type="range" min="0" max="239" step="1" value="0" id="frame" aria-label="Orbit frame"><output id="deg">0°</output></nav>
+<div class="row"><button class="blue" id="run">Measure 240 frames</button><p id="notice" role="status">Preparing four glazes…</p><button id="save" hidden>Save JSON</button></div>
+<div id="results" hidden><h2>Difference from the reference</h2>
+<table><thead><tr><th>Map size</th><th>Mean RGB error</th><th>Within limit</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="decision"></p></div>
+<details><summary>What does this measure?</summary>
+<p>Each 390 × 464 frame uses one fixed vessel, seed 42 and a key light at −42°. The camera steps 1.5° at a time. Playback can skip frames. Measurement renders every angle at all four resolutions.</p>
+<p>The reference uses a 1024 px texture sampled through the same rendering pipeline. Error is the mean absolute difference of all displayed red, green and blue values from 0 to 255, including the background. A smaller map qualifies when its error is at most 105% of the 512 px error. Inspect seams and dot loss separately before choosing a size.</p></details>
+</main>
+<script type="module">
+/* VIEWER */
+</script>
+<script>window.addEventListener("error",()=>document.getElementById("notice").textContent="Check WebGL2 and the Three.js build, then reload.");</script>
+<!-- LICENSES -->
+</body>
+</html>
