@@ -16,9 +16,12 @@ const imports = {
   "kiln/pack": moduleUrl(await read(join(here, "pack.js"))),
 };
 let notice = await read(join(root, "LICENSE"));
-if (process.argv.length > 3) throw Error("Usage: node examples/kiln/build.mjs [three-package-folder]");
-if (process.argv[2]) {
-  const folder = resolve(process.argv[2]);
+const args = process.argv.slice(2);
+const orbit = args[0] === "--orbit";
+if (orbit) args.shift();
+if (args.length > 1) throw Error("Usage: node examples/kiln/build.mjs [--orbit] [three-package-folder]");
+if (args[0]) {
+  const folder = resolve(args[0]);
   const core = await read(join(folder, "build/three.core.js"));
   const wrapper = await read(join(folder, "build/three.module.js"));
   const revision = three.version.split(".")[1];
@@ -29,12 +32,15 @@ if (process.argv[2]) {
   imports.three = moduleUrl(wrapper.replaceAll("'./three.core.js'", "'three/core'"));
   notice += "\n" + await read(join(folder, "LICENSE"));
 }
-const viewer = await read(join(here, "viewer.js"));
-const html = (await read(join(here, "template.html")))
+if (orbit) imports["kiln/metrics"] = moduleUrl(await read(join(here, "metrics.js")));
+const entry = orbit ? "orbit.js" : "viewer.js";
+const viewer = (await read(join(here, "stage.js"))) + "\n" + await read(join(here, entry));
+const html = (await read(join(here, orbit ? "orbit.html" : "template.html")))
   .replace("/* IMPORT_MAP */", () => JSON.stringify({ imports }))
   .replace("/* VIEWER */", () => viewer)
   .replace("<!-- LICENSES -->", () => "<!--\n" + notice.replaceAll("--", "- -") + "\n-->");
 const folder = join(root, "dist");
 await mkdir(folder, { recursive: true });
-await writeFile(join(folder, "kiln.html"), html);
-console.log("Open dist/kiln.html " + (process.argv[2] ? "(offline)" : "(loads Three.js from jsDelivr)"));
+const target = orbit ? "kiln-orbit.html" : "kiln.html";
+await writeFile(join(folder, target), html);
+console.log("Open dist/" + target + (args[0] ? " (offline)" : " (loads Three.js from jsDelivr)"));

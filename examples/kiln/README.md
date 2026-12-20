@@ -4,6 +4,22 @@ Design a surface on a vessel, look for seams across a repeating tile, then expor
 
 ![The cobalt finish on a porcelain vessel with four map controls](studio.jpg)
 
+## Which texture size survives a camera move?
+
+Build the optional comparison from the repository root. Open **dist/kiln-orbit.html** in a WebGL2 browser.
+
+```sh
+node examples/kiln/build.mjs --orbit
+```
+
+For offline use, append the same local Three.js package folder used below. The separate output leaves the original viewer in place.
+
+Choose two lettered samples and scrub the camera. Look for broken arcs, lost ochre centers and seams. Record your preference before revealing the sizes. The labels are shuffled on each load. The camera orbits a stationary vessel in 240 steps with fixed lighting, seed 42 and full relief.
+
+**Measure 240 frames** renders each angle at 128, 256, 512 and 1024 px. It compares all displayed RGB values at 390 × 464 pixels, including the background, to the same angle rendered with a 1024 px map. The reference uses the same texture filtering as the other maps. The separate wrap check compares the reference at 360° and 0°. **Save JSON** exports every angle, the means and the threshold.
+
+A map qualifies numerically if its mean absolute difference is at most 105% of the 512 px result. A separate visual check is essential. On one Chrome WebGL2 setup the errors were 2.892, 0.805 and 0.225 respectively, so 512 px was the smallest qualifying map. Repeat at the intended display size before generalizing. This comparison tests spatial error over a camera move. It does not measure temporal shimmer or GPU speed.
+
 ## Try it
 
 From the repository root, use Node.js 22+ and a WebGL2 browser.

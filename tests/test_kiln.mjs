@@ -4,6 +4,29 @@ import { inflateSync } from "node:zlib";
 import { bakeFinish, finishes, finishSampler } from "../src/webgl3d_sandbox_kit/templates/core/kiln.js";
 import { createProceduralMaterialBank } from "../src/webgl3d_sandbox_kit/templates/core/materials_proc.js";
 import { packMaps } from "../examples/kiln/pack.js";
+import { rgbError, summarize } from "../examples/kiln/metrics.js";
+
+test("orbit error uses three channels per pixel and rejects inconsistent samples", () => {
+  const a = Uint8Array.of(0, 0, 0, 0, 1, 2, 3, 255);
+  const b = Uint8Array.of(3, 2, 1, 255, 1, 2, 3, 0);
+  assert.equal(rgbError(a, b), 1);
+  assert.equal(rgbError(b, a), 1);
+  assert.throws(() => rgbError(a, b.slice(4)));
+  assert.throws(() => rgbError(a.slice(1), b.slice(1)));
+  assert.throws(() => rgbError(new Uint8Array(), new Uint8Array()));
+});
+
+test("orbit comparison requires all angles and keeps visual review separate", () => {
+  const rows = Array.from({ length: 240 }, (_, index) => ({ index, 128: 22, 256: 21, 512: 20 }));
+  assert.deepEqual(summarize(rows).candidates, [256, 512]);
+  assert.equal(summarize(rows).needsVisualReview, true);
+  assert.throws(() => summarize(rows.slice(0,239)));
+  assert.throws(() => summarize(rows.toReversed()));
+  rows[19][256] = 22;
+  assert.deepEqual(summarize(rows).candidates, [512]);
+  rows[19][128] = NaN;
+  assert.throws(() => summarize(rows));
+});
 
 for (const { id } of finishes) {
   test(id + " repeats on both axes including outside the first tile", () => {
