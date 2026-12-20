@@ -19,8 +19,12 @@ classifiers = [
 [project.scripts]
 webgl3d-sandbox-kit = "webgl3d_sandbox_kit.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["webgl3d_sandbox_kit", "webgl3d_sandbox_kit.config"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"webgl3d_sandbox_kit.config" = "config"
 
 [tool.setuptools.package-data]
 webgl3d_sandbox_kit = [
@@ -28,3 +32,4 @@ webgl3d_sandbox_kit = [
     "templates/core/*",
     "templates/modes/*.json",
 ]
+"webgl3d_sandbox_kit.config" = ["*.json"]

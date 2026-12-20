@@ -16,6 +16,9 @@ def default_repo_root() -> Path:
 
 def default_grid_path() -> Path:
     """Return canonical configuration settings grid JSON path."""
+    pkg_candidate = Path(__file__).resolve().parent / "config" / "spatial_3d_grid.json"
+    if pkg_candidate.is_file():
+        return pkg_candidate
     return default_repo_root() / "config" / "spatial_3d_grid.json"
 
 

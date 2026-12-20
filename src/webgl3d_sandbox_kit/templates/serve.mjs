@@ -1,4 +1,5 @@
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,7 @@ function parseArgs(argv) {
     minFreeBytes: null,
     rootMinFreeBytes: null,
     maxPayloadBytes: null,
+    authToken: process.env.SANDBOX_AUTH_TOKEN || "",
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -47,6 +49,9 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === "--max-payload-bytes" && argv[i + 1]) {
       opts.maxPayloadBytes = Number(argv[i + 1]);
+      i += 1;
+    } else if (arg === "--auth-token" && argv[i + 1]) {
+      opts.authToken = argv[i + 1];
       i += 1;
     }
   }
@@ -143,24 +148,124 @@ function readJsonBody(req, maxBytes) {
   });
 }
 
+function resolveCanonicalWithTail(targetPath) {
+  const abs = path.resolve(targetPath);
+  const tail = [];
+  let cursor = abs;
+  while (!fs.existsSync(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    tail.unshift(path.basename(cursor));
+    cursor = parent;
+  }
+  const realBase = fs.existsSync(cursor) ? fs.realpathSync(cursor) : cursor;
+  return tail.length > 0 ? path.join(realBase, ...tail) : realBase;
+}
+
+function confinePathInsideBase(candidatePath, baseDir) {
+  const baseReal = resolveCanonicalWithTail(baseDir);
+  const candidateAbs = path.resolve(candidatePath);
+  try {
+    if (fs.existsSync(candidateAbs) && fs.lstatSync(candidateAbs).isSymbolicLink()) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+  const candidateReal = resolveCanonicalWithTail(candidateAbs);
+  if (candidateReal !== baseReal && !candidateReal.startsWith(baseReal + path.sep)) {
+    return null;
+  }
+  return candidateReal;
+}
+
+function buildAllowedHosts(bindHost) {
+  const hosts = new Set(["127.0.0.1", "localhost", "::1"]);
+  if (bindHost) {
+    hosts.add(String(bindHost).toLowerCase().replace(/^\[|\]$/g, ""));
+  }
+  return hosts;
+}
+
+function parseHostnameFromHostHeader(hostHeader) {
+  if (!hostHeader) return "";
+  try {
+    return new URL(`http://${hostHeader}`).hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  } catch {
+    return "";
+  }
+}
+
+function isAuthorizedRequest(req, allowedHosts, authToken, requireToken) {
+  const reqHostname = parseHostnameFromHostHeader(req.headers.host);
+  if (req.headers.host && (!reqHostname || !allowedHosts.has(reqHostname))) {
+    return { ok: false, status: 403, error: "forbidden_host" };
+  }
+  const secFetchSite = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+  if (secFetchSite === "cross-site") {
+    return { ok: false, status: 403, error: "cross_site_blocked" };
+  }
+  if (req.headers.origin) {
+    try {
+      const originHost = new URL(String(req.headers.origin)).hostname.toLowerCase().replace(/^\[|\]$/g, "");
+      if (!allowedHosts.has(originHost)) {
+        return { ok: false, status: 403, error: "forbidden_origin" };
+      }
+    } catch {
+      return { ok: false, status: 403, error: "invalid_origin" };
+    }
+  }
+  if (requireToken && authToken) {
+    const provided = String(req.headers["x-sandbox-token"] || "");
+    const expectedBuf = Buffer.from(authToken, "utf-8");
+    const providedBuf = Buffer.from(provided, "utf-8");
+    if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+      return { ok: false, status: 401, error: "unauthorized_token" };
+    }
+  }
+  return { ok: true };
+}
+
 function resolveSafeStaticPath(rootDir, urlPathname) {
-  const decoded = decodeURIComponent(urlPathname);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPathname);
+  } catch {
+    return null;
+  }
+  if (decoded.includes("\0")) {
+    return null;
+  }
   const relative = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
   const resolved = path.resolve(rootDir, relative);
   if (resolved !== rootDir && !resolved.startsWith(rootDir + path.sep)) {
     return null;
   }
-  return resolved;
+  return confinePathInsideBase(resolved, rootDir);
 }
 
 export function createSandboxServer(opts) {
   const rootDir = path.resolve(opts.root);
   const runtimeCfg = loadRuntimeConfig(rootDir);
-  const captureDir = opts.captureDir || path.join(rootDir, "captures");
+  const captureDir = path.resolve(opts.captureDir || path.join(rootDir, "captures"));
   const maxPayload = opts.maxPayloadBytes ?? Number(runtimeCfg.capture?.max_payload_bytes ?? 16777216);
+  const allowedHosts = buildAllowedHosts(opts.host || "127.0.0.1");
+  const authToken = String(opts.authToken || "");
 
   return http.createServer(async (req, res) => {
-    const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
+    const hostCheck = isAuthorizedRequest(req, allowedHosts, authToken, false);
+    if (!hostCheck.ok) {
+      sendJson(res, hostCheck.status, { ok: false, error: hostCheck.error });
+      return;
+    }
+
+    let reqUrl;
+    try {
+      reqUrl = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
+    } catch {
+      sendJson(res, 400, { ok: false, error: "invalid_request_url" });
+      return;
+    }
     const pathname = reqUrl.pathname;
 
     if (req.method === "GET" && pathname === "/health") {
@@ -176,13 +281,24 @@ export function createSandboxServer(opts) {
     }
 
     if (req.method === "GET" && pathname === "/__capture_guard") {
-      const requestedTarget = reqUrl.searchParams.get("target") || captureDir;
-      const guard = evaluateDiskGuard(requestedTarget, opts, runtimeCfg);
+      const requestedRaw = reqUrl.searchParams.get("target");
+      const requestedTarget = requestedRaw ? path.resolve(requestedRaw) : captureDir;
+      const confinedTarget = confinePathInsideBase(requestedTarget, captureDir);
+      if (!confinedTarget) {
+        sendJson(res, 400, { ok: false, error: "target_outside_capture_dir" });
+        return;
+      }
+      const guard = evaluateDiskGuard(confinedTarget, opts, runtimeCfg);
       sendJson(res, guard.allowed ? 200 : 507, guard);
       return;
     }
 
     if (req.method === "POST" && pathname === "/__save_frame") {
+      const writeAuth = isAuthorizedRequest(req, allowedHosts, authToken, Boolean(authToken));
+      if (!writeAuth.ok) {
+        sendJson(res, writeAuth.status, { ok: false, error: writeAuth.error });
+        return;
+      }
       let body;
       try {
         body = await readJsonBody(req, maxPayload);
@@ -191,7 +307,16 @@ export function createSandboxServer(opts) {
         sendJson(res, status, { ok: false, error: err.message });
         return;
       }
-      const targetDir = body.targetDir ? path.resolve(String(body.targetDir)) : captureDir;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        sendJson(res, 400, { ok: false, error: "invalid_body_object" });
+        return;
+      }
+      const requestedDir = body.targetDir ? path.resolve(String(body.targetDir)) : captureDir;
+      const targetDir = confinePathInsideBase(requestedDir, captureDir);
+      if (!targetDir) {
+        sendJson(res, 400, { ok: false, error: "target_outside_capture_dir" });
+        return;
+      }
       const guard = evaluateDiskGuard(targetDir, opts, runtimeCfg);
       if (!guard.allowed) {
         sendJson(res, 507, { ok: false, error: "capture_refused_low_disk", disk_guard: guard });
@@ -203,7 +328,12 @@ export function createSandboxServer(opts) {
         sendJson(res, 400, { ok: false, error: "missing_frame_payload" });
         return;
       }
-      const frameNum = Math.max(0, Math.floor(Number(body.frame ?? 0)));
+      const rawFrame = body.frame === undefined ? 0 : Number(body.frame);
+      if (!Number.isFinite(rawFrame) || !Number.isInteger(rawFrame) || rawFrame < 0) {
+        sendJson(res, 400, { ok: false, error: "invalid_frame_index" });
+        return;
+      }
+      const frameNum = rawFrame;
       const fileName = `frame_${String(frameNum).padStart(6, "0")}.png`;
       const outPath = path.resolve(targetDir, fileName);
       if (!outPath.startsWith(targetDir + path.sep)) {
@@ -212,6 +342,14 @@ export function createSandboxServer(opts) {
       }
       fs.mkdirSync(targetDir, { recursive: true });
       const buf = Buffer.from(stripped, "base64");
+      if (buf.length === 0) {
+        sendJson(res, 400, { ok: false, error: "empty_decoded_payload" });
+        return;
+      }
+      if (fs.existsSync(outPath) && fs.lstatSync(outPath).isSymbolicLink()) {
+        sendJson(res, 400, { ok: false, error: "invalid_output_symlink" });
+        return;
+      }
       fs.writeFileSync(outPath, buf);
       sendJson(res, 200, {
         ok: true,

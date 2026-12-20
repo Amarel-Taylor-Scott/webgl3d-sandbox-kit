@@ -84,6 +84,117 @@ def test_disk_guard_refuses_low_free_space_root() -> None:
     ok_verdict = check_disk_free_bytes(Path("/"), grid, statvfs_fn=lambda _p: high_stat)
     assert ok_verdict["allowed"] is True
 
+    default_verdict = check_disk_free_bytes(Path("/tmp"), grid)
+    assert isinstance(default_verdict["free_bytes"], int)
+    assert default_verdict["free_bytes"] > 0
+
+
+def test_serve_mjs_security_guards_and_token_auth(tmp_path: Path) -> None:
+    ws = tmp_path / "sec_ws"
+    cap_dir = tmp_path / "caps"
+    outside_dir = tmp_path / "outside"
+    cap_dir.mkdir()
+    outside_dir.mkdir()
+    init_workspace(ws, mode_id="orbit_inspect", seed=42)
+    symlink_dir = cap_dir / "link_out"
+    symlink_dir.symlink_to(outside_dir)
+
+    proc = subprocess.Popen(
+        [
+            "node",
+            str(ws / "serve.mjs"),
+            "--root",
+            str(ws),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "0",
+            "--capture-dir",
+            str(cap_dir),
+            "--min-free-bytes",
+            "1",
+            "--root-min-free-bytes",
+            "1",
+            "--auth-token",
+            "test-token-42",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        ready = json.loads(proc.stdout.readline())
+        base_url = ready["url"].rstrip("/")
+        png_stub = base64.b64encode(b"\x89PNG\r\n\x1a\nstub").decode("ascii")
+
+        # Malformed percent encoding does not crash server
+        with pytest.raises(urllib.error.HTTPError) as uri_exc:
+            urllib.request.urlopen(f"{base_url}/%E0%A4%A", timeout=5)
+        assert uri_exc.value.code == 404
+
+        # Evil Host blocked
+        bad_host = urllib.request.Request(f"{base_url}/health", headers={"Host": "evil.example.com"})
+        with pytest.raises(urllib.error.HTTPError) as host_exc:
+            urllib.request.urlopen(bad_host, timeout=5)
+        assert host_exc.value.code == 403
+
+        # Evil Origin blocked
+        bad_origin = urllib.request.Request(
+            f"{base_url}/health", headers={"Origin": "https://evil.example.com"}
+        )
+        with pytest.raises(urllib.error.HTTPError) as orig_exc:
+            urllib.request.urlopen(bad_origin, timeout=5)
+        assert orig_exc.value.code == 403
+
+        # Missing token rejected on write
+        no_tok = urllib.request.Request(
+            f"{base_url}/__save_frame",
+            data=json.dumps({"frame": 1, "base64Png": png_stub}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as tok_exc:
+            urllib.request.urlopen(no_tok, timeout=5)
+        assert tok_exc.value.code == 401
+
+        # Escape targetDir and symlink targetDir rejected
+        for escaped in (str(outside_dir), str(symlink_dir)):
+            esc_req = urllib.request.Request(
+                f"{base_url}/__save_frame",
+                data=json.dumps({"frame": 1, "base64Png": png_stub, "targetDir": escaped}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Sandbox-Token": "test-token-42"},
+                method="POST",
+            )
+            with pytest.raises(urllib.error.HTTPError) as esc_exc:
+                urllib.request.urlopen(esc_req, timeout=5)
+            assert esc_exc.value.code == 400
+
+        # Invalid frame values rejected
+        for bad_frame in (-1, 1.5, "NaN"):
+            frame_req = urllib.request.Request(
+                f"{base_url}/__save_frame",
+                data=json.dumps({"frame": bad_frame, "base64Png": png_stub}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Sandbox-Token": "test-token-42"},
+                method="POST",
+            )
+            with pytest.raises(urllib.error.HTTPError) as frame_exc:
+                urllib.request.urlopen(frame_req, timeout=5)
+            assert frame_exc.value.code == 400
+
+        # Authorized valid write succeeds inside captureDir
+        ok_req = urllib.request.Request(
+            f"{base_url}/__save_frame",
+            data=json.dumps({"frame": 3, "base64Png": png_stub}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-Sandbox-Token": "test-token-42"},
+            method="POST",
+        )
+        with urllib.request.urlopen(ok_req, timeout=5) as resp:
+            assert resp.status == 200
+            assert json.loads(resp.read().decode("utf-8"))["ok"] is True
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+
 
 def test_serve_mjs_endpoints_and_disk_guard_507(tmp_path: Path) -> None:
     ws = tmp_path / "served_ws"

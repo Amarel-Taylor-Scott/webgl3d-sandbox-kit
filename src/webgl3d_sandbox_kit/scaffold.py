@@ -59,15 +59,18 @@ def _is_root_mount(target: Path) -> bool:
 def check_disk_free_bytes(
     target_path: Path,
     grid: NodeGrid,
-    statvfs_fn: Callable[[str], Any] = os.statvfs,
+    statvfs_fn: Callable[[str], Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate free bytes on target_path and enforce stricter floor on root filesystem."""
     resolved = target_path.resolve()
     probe = resolved
     while not probe.exists() and probe != probe.parent:
         probe = probe.parent
-    stats = statvfs_fn(str(probe))
-    free_bytes = int(stats.f_bavail * stats.f_frsize)
+    if statvfs_fn is None:
+        free_bytes = int(shutil.disk_usage(str(probe)).free)
+    else:
+        stats = statvfs_fn(str(probe))
+        free_bytes = int(stats.f_bavail * stats.f_frsize)
     is_root = _is_root_mount(probe)
     min_default = int(grid.parameters["disk_guard_min_free_bytes"].active)
     min_root = int(grid.parameters["disk_guard_root_min_free_bytes"].active)
