@@ -39,7 +39,27 @@ PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli export-turntable ./hero_orbit.
   --keyframes 24 \
   --duration 8 \
   --easing ease_in_out_sine
+
+# Export a self-contained glTF 2.0 procedural arena scene (embedded base64 binary buffer)
+PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli export-gltf ./arena.gltf \
+  --mode voxel_volume \
+  --seed 42071 \
+  --pillars 10
+
+# Export a deterministic Godot 4 .tscn arena scene with StaticBody3D colliders and lighting
+PYTHONPATH=src python3 -m webgl3d_sandbox_kit.cli export-godot ./arena.tscn \
+  --mode voxel_volume \
+  --seed 42071 \
+  --pillars 10 \
+  --scene-name VoxelArena
 ```
+
+## Procedural glTF 2.0 and Godot 4 Exporters
+
+`scene_export.py` and `config/scene_export_grid.json` provide pure-stdlib deterministic arena scene export with zero external 3D library dependencies:
+
+- `export-gltf` generates a self-contained glTF 2.0 JSON document with 4-byte-aligned base64 binary buffers (`POSITION`, `NORMAL`, `INDICES`), three PBR metallic-roughness materials, and a fail-closed structural validator (`validate_gltf2_scene`).
+- `export-godot` generates a Godot 4 `.tscn` scene with shared `BoxMesh`, `BoxShape3D`, `StandardMaterial3D`, `WorldEnvironment`, `DirectionalLight3D`, `Camera3D`, and paired `StaticBody3D` / `MeshInstance3D` / `CollisionShape3D` nodes carrying deterministic `layout_hash` metadata.
 
 After installing with `pip install -e .`, invoke `webgl3d-sandbox-kit` directly.
 

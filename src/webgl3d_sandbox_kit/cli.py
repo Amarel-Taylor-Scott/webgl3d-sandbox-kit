@@ -16,6 +16,14 @@ from .scaffold import (
     init_workspace,
     validate_workspace,
 )
+from .scene_export import (
+    build_gltf2_procedural_scene,
+    build_godot4_arena_tscn,
+    export_gltf2_scene,
+    export_godot4_arena_tscn,
+    generate_deterministic_arena_layout,
+    validate_gltf2_scene,
+)
 from .turntable_export import (
     build_turntable_preset,
     export_turntable_preset,
@@ -123,6 +131,34 @@ def build_parser() -> argparse.ArgumentParser:
     export_cmd.add_argument("--fps-hint", type=int, default=None, help="Frame rate hint for thumbnail capture index.")
     export_cmd.add_argument("--open-loop", action="store_true", help="Mark exported orbit as non-looping.")
     export_cmd.add_argument("--turntable-grid", type=Path, default=None, help="Optional turntable export grid JSON.")
+
+    gltf_cmd = sub.add_parser(
+        "export-gltf",
+        help="Export a self-contained glTF 2.0 procedural primitive arena scene.",
+    )
+    gltf_cmd.add_argument("output", type=str, help="Destination .gltf path, or '-' for stdout.")
+    gltf_cmd.add_argument("--mode", choices=AVAILABLE_MODES, default="voxel_volume", help="Sandbox mode identifier.")
+    gltf_cmd.add_argument("--seed", type=int, default=None, help="Deterministic layout seed.")
+    gltf_cmd.add_argument("--arena-radius", dest="arena_radius_m", type=float, default=None, help="Arena radius in meters.")
+    gltf_cmd.add_argument("--pillars", dest="pillar_count", type=int, default=None, help="Number of arena pillars.")
+    gltf_cmd.add_argument("--scene-grid", type=Path, default=None, help="Optional scene_export_grid.json path.")
+
+    godot_cmd = sub.add_parser(
+        "export-godot",
+        help="Export a deterministic Godot 4 .tscn arena scene with colliders and lighting.",
+    )
+    godot_cmd.add_argument("output", type=str, help="Destination .tscn path, or '-' for stdout.")
+    godot_cmd.add_argument("--mode", choices=AVAILABLE_MODES, default="voxel_volume", help="Sandbox mode identifier.")
+    godot_cmd.add_argument("--seed", type=int, default=None, help="Deterministic layout seed.")
+    godot_cmd.add_argument("--arena-radius", dest="arena_radius_m", type=float, default=None, help="Arena radius in meters.")
+    godot_cmd.add_argument("--pillars", dest="pillar_count", type=int, default=None, help="Number of arena pillars.")
+    godot_cmd.add_argument(
+        "--scene-name",
+        type=str,
+        default="DeterministicArena",
+        help="Root Godot Node3D scene name.",
+    )
+    godot_cmd.add_argument("--scene-grid", type=Path, default=None, help="Optional scene_export_grid.json path.")
     return parser
 
 
@@ -220,6 +256,70 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _dump_json(payload, indent=indent)
                 return 0
             receipt = export_turntable_preset(Path(args.output), **export_kwargs)
+        except (ValueError, KeyError, FileNotFoundError) as exc:
+            _dump_json({"ok": False, "error": str(exc)}, indent=indent)
+            return 1
+        _dump_json({"ok": True, "receipt": receipt}, indent=indent)
+        return 0
+
+    if args.command == "export-gltf":
+        try:
+            if args.output == "-":
+                layout = generate_deterministic_arena_layout(
+                    seed=args.seed,
+                    mode_id=args.mode,
+                    arena_radius_m=args.arena_radius_m,
+                    pillar_count=args.pillar_count,
+                    export_grid_path=args.scene_grid,
+                )
+                doc = build_gltf2_procedural_scene(layout, export_grid_path=args.scene_grid)
+                check = validate_gltf2_scene(doc, export_grid_path=args.scene_grid)
+                if not check["valid"]:
+                    _dump_json({"ok": False, "errors": check["errors"]}, indent=indent)
+                    return 1
+                _dump_json(doc, indent=indent)
+                return 0
+            receipt = export_gltf2_scene(
+                Path(args.output),
+                seed=args.seed,
+                mode_id=args.mode,
+                arena_radius_m=args.arena_radius_m,
+                pillar_count=args.pillar_count,
+                export_grid_path=args.scene_grid,
+            )
+        except (ValueError, KeyError, FileNotFoundError) as exc:
+            _dump_json({"ok": False, "error": str(exc)}, indent=indent)
+            return 1
+        _dump_json({"ok": True, "receipt": receipt}, indent=indent)
+        return 0
+
+    if args.command == "export-godot":
+        try:
+            if args.output == "-":
+                layout = generate_deterministic_arena_layout(
+                    seed=args.seed,
+                    mode_id=args.mode,
+                    arena_radius_m=args.arena_radius_m,
+                    pillar_count=args.pillar_count,
+                    export_grid_path=args.scene_grid,
+                )
+                sys.stdout.write(
+                    build_godot4_arena_tscn(
+                        layout,
+                        scene_name=args.scene_name,
+                        export_grid_path=args.scene_grid,
+                    )
+                )
+                return 0
+            receipt = export_godot4_arena_tscn(
+                Path(args.output),
+                seed=args.seed,
+                mode_id=args.mode,
+                arena_radius_m=args.arena_radius_m,
+                pillar_count=args.pillar_count,
+                scene_name=args.scene_name,
+                export_grid_path=args.scene_grid,
+            )
         except (ValueError, KeyError, FileNotFoundError) as exc:
             _dump_json({"ok": False, "error": str(exc)}, indent=indent)
             return 1

@@ -1,0 +1,193 @@
+{
+  "schema_id": "universal.scene_export_grid.v1",
+  "generation": 1,
+  "active_cell_id": "arena_export_balanced_v1",
+  "ledger_statuses": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "allowed_numeric_identities": [0, 1, -1, 0.0, 1.0],
+  "forbidden_domain_tokens": [
+    "real_estate",
+    "mortgage",
+    "healthcare",
+    "hospital",
+    "fintech",
+    "ecommerce",
+    "hospitality",
+    "parcel",
+    "permit",
+    "logistics",
+    "minecraft",
+    "roblox",
+    "lego",
+    "pokemon",
+    "mario",
+    "zelda",
+    "fortnite"
+  ],
+  "parameters": {
+    "seed": {
+      "type": "integer_range",
+      "low": 1,
+      "active": 1337,
+      "high": 2147483646,
+      "expand_step": 1000,
+      "unit": "seed"
+    },
+    "arena_radius_m": {
+      "type": "float_range",
+      "low": 4.0,
+      "active": 14.0,
+      "high": 80.0,
+      "expand_step": 8.0,
+      "unit": "m"
+    },
+    "pillar_count": {
+      "type": "integer_range",
+      "low": 2,
+      "active": 8,
+      "high": 64,
+      "expand_step": 8,
+      "unit": "pillars"
+    },
+    "pillar_height_m": {
+      "type": "float_range",
+      "low": 1.0,
+      "active": 4.0,
+      "high": 24.0,
+      "expand_step": 2.0,
+      "unit": "m"
+    },
+    "pillar_width_m": {
+      "type": "float_range",
+      "low": 0.5,
+      "active": 1.5,
+      "high": 8.0,
+      "expand_step": 0.5,
+      "unit": "m"
+    },
+    "floor_thickness_m": {
+      "type": "float_range",
+      "low": 0.1,
+      "active": 0.5,
+      "high": 4.0,
+      "expand_step": 0.5,
+      "unit": "m"
+    },
+    "camera_height_m": {
+      "type": "float_range",
+      "low": 2.0,
+      "active": 12.0,
+      "high": 60.0,
+      "expand_step": 4.0,
+      "unit": "m"
+    },
+    "camera_distance_m": {
+      "type": "float_range",
+      "low": 4.0,
+      "active": 22.0,
+      "high": 120.0,
+      "expand_step": 8.0,
+      "unit": "m"
+    },
+    "round_decimals": {
+      "type": "integer_range",
+      "low": 2,
+      "active": 5,
+      "high": 8,
+      "expand_step": 1,
+      "unit": "digits"
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "active": 2,
+      "high": 8,
+      "expand_step": 2,
+      "unit": "spaces"
+    },
+    "hash_prefix_chars": {
+      "type": "integer_range",
+      "low": 8,
+      "active": 16,
+      "high": 64,
+      "expand_step": 8,
+      "unit": "chars"
+    },
+    "boundary_expansion_factor": {
+      "type": "float_range",
+      "low": 1.1,
+      "active": 1.5,
+      "high": 3.0,
+      "expand_step": 0.25,
+      "unit": "ratio"
+    }
+  },
+  "export_constants": {
+    "gltf_version": "2.0",
+    "generator_name": "webgl3d-sandbox-kit",
+    "float_component_type": 5126,
+    "ushort_component_type": 5123,
+    "array_buffer_target": 34962,
+    "element_array_buffer_target": 34963,
+    "float_byte_size": 4,
+    "ushort_byte_size": 2,
+    "vec3_components": 3,
+    "padding_alignment_bytes": 4,
+    "half": 0.5,
+    "two": 2.0,
+    "lcg_modulus": 2147483647,
+    "lcg_multiplier": 48271,
+    "height_jitter_scale": 0.35,
+    "radial_jitter_scale": 0.12,
+    "beacon_scale": 2.2,
+    "floor_metallic": 0.15,
+    "floor_roughness": 0.72,
+    "pillar_metallic": 0.45,
+    "pillar_roughness": 0.38,
+    "beacon_metallic": 0.85,
+    "beacon_roughness": 0.18,
+    "floor_rgba": [0.14, 0.17, 0.22, 1.0],
+    "pillar_rgba": [0.24, 0.62, 0.78, 1.0],
+    "beacon_rgba": [0.95, 0.72, 0.22, 1.0],
+    "godot_format_version": 3,
+    "godot_load_steps": 6,
+    "unit_box_positions": [
+      [-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5],
+      [0.5, -0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5],
+      [-0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5],
+      [-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5],
+      [0.5, -0.5, 0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5],
+      [-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5], [-0.5, 0.5, 0.5], [-0.5, 0.5, -0.5]
+    ],
+    "unit_box_normals": [
+      [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0],
+      [0.0, 0.0, -1.0], [0.0, 0.0, -1.0], [0.0, 0.0, -1.0], [0.0, 0.0, -1.0],
+      [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0],
+      [0.0, -1.0, 0.0], [0.0, -1.0, 0.0], [0.0, -1.0, 0.0], [0.0, -1.0, 0.0],
+      [1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0],
+      [-1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]
+    ],
+    "unit_box_indices": [
+      0, 1, 2, 0, 2, 3,
+      4, 5, 6, 4, 6, 7,
+      8, 9, 10, 8, 10, 11,
+      12, 13, 14, 12, 14, 15,
+      16, 17, 18, 16, 18, 19,
+      20, 21, 22, 20, 22, 23
+    ]
+  },
+  "cells": {
+    "arena_export_balanced_v1": {
+      "status": "promoted",
+      "regime": "default",
+      "overrides": {}
+    }
+  }
+}
