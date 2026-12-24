@@ -1,0 +1,36 @@
+# webgl3d-sandbox-kit
+
+> Zero-dep Three.js ESM 3D sandbox starter (voxel, isometric, orbit) with pure Node-testable kernel, grid governance, and disk-guarded capture hooks.
+
+## Start here
+
+- [README](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/README.md): what it is and how to use it
+
+## On the front page
+
+- [Architecture](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/README.md#architecture): Pure headless 3D simulation (kernel3d.js, collision3d.js, volume_gen.js, camera_rig.js): Zero Three.js or DOM imports; Browser runtime (main.js, materials_proc.js,
+- [Procedural glTF 2.0 and Godot 4 Exporters](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/README.md#procedural-gltf-20-and-godot-4-exporters): scene_export.py and config/scene_export_grid.json provide pure-stdlib deterministic arena scene export with zero external 3D library dependencies:
+- [Virtual-Clock Capture Hook & Disk-Space Guard](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/README.md#virtual-clock-capture-hook--disk-space-guard): Every scaffolded workspace registers window.__setFrame(frameIndex, options) in main.js.
+- [Optional Rapier Physics Adapter Slot](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/README.md#optional-rapier-physics-adapter-slot): The browser runtime defaults to builtin_deterministic (collision3d.js) so behavior is 100% deterministic and zero-install.
+
+## Parts
+
+- [webgl3d-sandbox-kit](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/SKILL.md): Domain-agnostic, grid-governed WebGL 3D sandbox scaffold with a pure headless deterministic simulation kernel, procedural PBR materials, and virtual-clock capture guard.
+- [src/webgl3d_sandbox_kit/__init__.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/__init__.py): Domain-agnostic, grid-governed WebGL 3D sandbox scaffold package. File src/webgl3d_sandbox_kit/__init__.py.
+- [cli.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/cli.py): CLI entry point for webgl3d-sandbox-kit (init, validate, serve, grid-status). File src/webgl3d_sandbox_kit/cli.py.
+- [gates.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/gates.py): Mechanical conformance gates for magic literals, naming, prose, and templates. File src/webgl3d_sandbox_kit/gates.py.
+- [grid_runtime.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/grid_runtime.py): Multi-dimensional NodeGrid, ParameterBounds, and GridLedger runtime. File src/webgl3d_sandbox_kit/grid_runtime.py.
+- [scaffold.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/scaffold.py): Workspace scaffolding, runtime config generation, validation, and disk-space guard. File src/webgl3d_sandbox_kit/scaffold.py.
+- [scene_export.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/scene_export.py): Pure-stdlib glTF 2.0 procedural primitive scene exporter and Godot 4 .tscn arena exporter. File src/webgl3d_sandbox_kit/scene_export.py.
+- [turntable_export.py](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/src/webgl3d_sandbox_kit/turntable_export.py): Procedural turntable camera-keyframe and hero scene preset exporter. File src/webgl3d_sandbox_kit/turntable_export.py.
+
+## Data and settings
+
+- [scene_export_grid.json](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/config/scene_export_grid.json): Settings file config/scene_export_grid.json of webgl3d-sandbox-kit.
+- [spatial_3d_grid.json](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/config/spatial_3d_grid.json): Settings file config/spatial_3d_grid.json of webgl3d-sandbox-kit.
+- [turntable_export_grid.json](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/config/turntable_export_grid.json): Settings file config/turntable_export_grid.json of webgl3d-sandbox-kit.
+
+## As data
+
+- [graph/items.jsonl](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/graph/items.jsonl): everything above, one JSON object a line
+- [graph/connections.jsonl](https://github.com/Amarel-Taylor-Scott/webgl3d-sandbox-kit/blob/main/graph/connections.jsonl): what belongs to what
